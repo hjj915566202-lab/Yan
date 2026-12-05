@@ -1,0 +1,13 @@
++                preview.setText("个人预计余额  "+yen.format(pe)+"\n公用预计余额  "+yen.format(se)+"\n两个钱包合计  "+yen.format(pe+se)+"\n\n本月收入  "+yen.format(pi)+"\n其中已记录额外收入  "+yen.format(recordedIncome)+"\n日常支出  "+yen.format(pv+sv)+"\n固定支出  "+yen.format(personalFixed+sharedFixed)+"\n余额校准  "+signedYen(adjustment)+"\n实际存款变化  "+yen.format(pi-personalFixed-sharedFixed-pv-sv+adjustment));
+             }catch(Exception ignored){preview.setText("请输入整数金额");}
+         };
+         Button calculate=button("重新计算");calculate.setOnClickListener(v->updatePreview.run());previewCard.addView(calculate);addSurface(previewCard);updatePreview.run();
+@@ -784,7 +821,7 @@
+ 
+         String startText=start.toString(),endText=end.toString();
+         for(LedgerStore.Tx tx:LedgerStore.load(this)){
+-            if(tx.pending || "固定支出".equals(tx.category) || isBalanceAdjustment(tx) || tx.date==null)continue;
++            if(tx.pending || "固定支出".equals(tx.category) || isBalanceAdjustment(tx) || isIncomeTransaction(tx) || tx.date==null)continue;
+             if(!"总计".equals(wallet)&&!wallet.equals(tx.wallet))continue;
+             if(tx.date.compareTo(startText)<0 || tx.date.compareTo(endText)>0)continue;
+             Integer index=dayIndex.get(tx.date);if(index==null)continue;
