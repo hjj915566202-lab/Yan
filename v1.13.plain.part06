@@ -1,0 +1,23 @@
+sactions(false);}));
+-            String[] cv=new String[cats.length+1];cv[0]="全部";System.arraycopy(cats,0,cv,1,cats.length);
++            String[] cv=new String[cats.length+2];cv[0]="全部";System.arraycopy(cats,0,cv,1,cats.length);cv[cv.length-1]="差异调整";
+             catChip.setOnClickListener(v->showChoiceDialog("选择类别",cv,transactionCategoryFilter,value->{transactionCategoryFilter=value;showTransactions(false);}));
+             row.addView(walletChip,new LinearLayout.LayoutParams(0,-2,1));Space gap=new Space(this);row.addView(gap,new LinearLayout.LayoutParams(dp(8),1));row.addView(catChip,new LinearLayout.LayoutParams(0,-2,1));filters.addView(row);addSurface(filters);
+         }
+@@ -454,9 +532,9 @@
+             if(t.pending||!t.date.startsWith(selectedMonth)||"固定支出".equals(t.category))continue;
+             if(!"全部".equals(transactionWalletFilter)&&!transactionWalletFilter.equals(t.wallet))continue;
+             if(!"全部".equals(transactionCategoryFilter)&&!transactionCategoryFilter.equals(t.category))continue;
+-            shownList.add(t);filteredTotal+=t.amount;
++            shownList.add(t);if(!isBalanceAdjustment(t))filteredTotal+=t.amount;
+         }
+-        TextView count=muted("共 "+shownList.size()+" 笔    ·    "+yen.format(filteredTotal));count.setPadding(dp(2),0,0,dp(10));content.addView(count);
++        TextView count=muted("共 "+shownList.size()+" 条    ·    日常支出 "+yen.format(filteredTotal));count.setPadding(dp(2),0,0,dp(10));content.addView(count);
+         if(shownList.isEmpty()){
+             LinearLayout empty=surfaceCard();TextView icon=text("—",28,true);icon.setTextColor(Color.rgb(181,188,199));icon.setGravity(Gravity.CENTER);addToCard(empty,icon);
+             TextView msg=text("当前条件下没有流水",16,true);msg.setGravity(Gravity.CENTER);addToCard(empty,msg);
+@@ -465,11 +543,11 @@
+         for(LedgerStore.Tx t:shownList){
+             LinearLayout card=surfaceCard();card.setPadding(dp(16),dp(14),dp(16),dp(14));
+             LinearLayout top=new LinearLayout(this);top.setOrientation(LinearLayout.HORIZONTAL);top.setGravity(Gravity.CENTER_VERTICAL);
+-            TextView merchant=text(t.merchant.isEmpty()?t.category:t.merchant,16,true);TextView amount=text(y
