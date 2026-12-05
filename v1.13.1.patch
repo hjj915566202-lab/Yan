@@ -1,0 +1,35 @@
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -10,8 +10,8 @@
+         applicationId 'com.offline.ledger'
+         minSdk 26
+         targetSdk 35
+-        versionCode 16
+-        versionName '1.13.0'
++        versionCode 17
++        versionName '1.13.1'
+     }
+
+     buildTypes {
+--- a/app/src/main/java/com/offline/ledger/MainActivity.java
++++ b/app/src/main/java/com/offline/ledger/MainActivity.java
+@@ -226,7 +226,7 @@
+     private long personalFixedTotal(String month,JSONObject p){ return personalRecurringFixedTotal(month)+p.optLong("creditCardPayment"); }
+     private long sharedFixedTotal(String month){ return fixedTotal(month,"公用"); }
+     private long personalEnd(String month,JSONObject p){
+-        return p.optLong("personalPreviousBalance")+incomeTotal(p)-personalFixedTotal(month,p)-variableExpense(month,"个人")-p.optLong("sharedTransfer");
++        return p.optLong("personalPreviousBalance")+incomeTotal(p)-personalFixedTotal(month,p)-variableExpense(month,"个人")-p.optLong("sharedTransfer")+balanceAdjustmentTotal(month,"个人");
+     }
+     private long sharedEnd(String month,JSONObject p){
+         return p.optLong("sharedPreviousBalance")+p.optLong("sharedTransfer")-sharedFixedTotal(month)-variableExpense(month,"公用");
+@@ -644,8 +644,8 @@
+         Runnable updatePreview=()->{
+             try{
+                 JSONObject draft=new JSONObject();for(Map.Entry<String,EditText> e:fields.entrySet())draft.put(e.getKey(),parseAmount(e.getValue()));
+-                long pi=incomeTotal(draft),personalFixed=personalFixedTotal(selectedMonth,draft),sharedFixed=sharedFixedTotal(selectedMonth);long pv=variableExpense(selectedMonth,"个人"),sv=variableExpense(selectedMonth,"公用");long pe=personalEnd(selectedMonth,draft),se=sharedEnd(selectedMonth,draft);
+-                preview.setText("个人预计余额  "+yen.format(pe)+"\n公用预计余额  "+yen.format(se)+"\n两个钱包合计  "+yen.format(pe+se)+"\n\n本月收入  "+yen.format(pi)+"\n日常支出  "+yen.format(pv+sv)+"\n固定支出  "+yen.format(personalFixed+sharedFixed)+"\n实际存款变化  "+yen.format(pi-personalFixed-sharedFixed-pv-sv));
++                long pi=incomeTotal(draft),personalFixed=personalFixedTotal(selectedMonth,draft),sharedFixed=sharedFixedTotal(selectedMonth);long pv=variableExpense(selectedMonth,"个人"),sv=variableExpense(selectedMonth,"公用");long adjustment=balanceAdjustmentTotal(selectedMonth,"个人");long pe=personalEnd(selectedMonth,draft),se=sharedEnd(selectedMonth,draft);
++                preview.setText("个人预计余额  "+yen.format(pe)+"\n公用预计余额  "+yen.format(se)+"\n两个钱包合计  "+yen.format(pe+se)+"\n\n本月收入  "+yen.format(pi)+"\n日常支出  "+yen.format(pv+sv)+"\n固定支出  "+yen.format(personalFixed+sharedFixed)+"\n余额校准  "+signedYen(adjustment)+"\n实际存款变化  "+yen.format(pi-personalFixed-sharedFixed-pv-sv+adjustment));
+             }catch(Exception ignored){preview.setText("请输入整数金额");}
+         };
+         Button calculate=button("重新计算");calculate.setOnClickListener(v->updatePreview.run());previewCard.addView(calculate);addSurface(previewCard);updatePreview.run();
