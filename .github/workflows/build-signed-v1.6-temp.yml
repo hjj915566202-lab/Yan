@@ -54,7 +54,14 @@ jobs:
         run: |
           cat v1.14.patch.part00 v1.14.patch.part01 v1.14.patch.part02 v1.14.patch.part03 v1.14.patch.part04 v1.14.patch.part05 v1.14.patch.part06 > /tmp/v1.14.patch
           git apply --exclude=README.md /tmp/v1.14.patch
-          git apply v1.14.0-compile-fix.patch
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("app/src/main/java/com/offline/ledger/MainActivity.java")
+          s=p.read_text()
+          s=s.replace("long recordedIncome=incomeTransactionTotal(selectedMonth);long pi=incomeTotal(draft)+recordedIncome,","long recordedIncomeForPreview=incomeTransactionTotal(selectedMonth);long pi=incomeTotal(draft)+recordedIncomeForPreview,")
+          s=s.replace('yen.format(recordedIncome)+"\\n日常支出','yen.format(recordedIncomeForPreview)+"\\n日常支出')
+          p.write_text(s)
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
