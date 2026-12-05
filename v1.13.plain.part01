@@ -1,0 +1,40 @@
+inActivity.java	2026-11-05 04:13:27.000000000 +0000
++++ b/app/src/main/java/com/offline/ledger/MainActivity.java	2026-12-05 04:29:17.198015250 +0000
+@@ -53,6 +53,7 @@
+     private String transactionWalletFilter="全部";
+     private String transactionCategoryFilter="全部";
+     private String analysisWallet="个人";
++    private boolean personalBalanceShowsCurrent=false;
+ 
+     private static final String[] INCOME_KEYS={"salary","transportAllowance","bonus","extraIncome"};
+     private static final String[] CARRY_KEYS={"salary","transportAllowance"};
+@@ -184,14 +185,35 @@
+         if(note!=null&&!note.isEmpty()){TextView n=muted(note);n.setPadding(0,0,0,dp(10));content.addView(n);}
+     }
+ 
++    private boolean isBalanceAdjustment(LedgerStore.Tx t){ return t!=null && "差异调整".equals(t.category) && "银行余额校准".equals(t.source); }
+     private long variableExpense(String month,String wallet){
+         long total=0;
+         for(LedgerStore.Tx t:LedgerStore.load(this)){
+-            if(t.pending || !t.date.startsWith(month) || "固定支出".equals(t.category)) continue;
++            if(t.pending || !t.date.startsWith(month) || "固定支出".equals(t.category) || isBalanceAdjustment(t)) continue;
+             if(wallet==null || wallet.equals(t.wallet)) total+=t.amount;
+         }
+         return total;
+     }
++    private long balanceAdjustmentTotal(String month,String wallet){
++        long total=0;
++        for(LedgerStore.Tx t:LedgerStore.load(this)){
++            if(t.pending || t.date==null || !t.date.startsWith(month) || !isBalanceAdjustment(t))continue;
++            if(wallet==null || wallet.equals(t.wallet))total+=t.adjustmentDelta;
++        }
++        return total;
++    }
++    private long personalCurrent(String month,JSONObject p){
++        return p.optLong("personalPreviousBalance")+incomeTotal(p)-variableExpense(month,"个人")-p.optLong("sharedTransfer")+balanceAdjustmentTotal(month,"个人");
++    }
++    private String signedYen(long value){ return value>0?"+"+yen.format(value):yen.format(value); }
++    private LedgerStore.Tx latestPersonalBankAdjustment(String month){
++        LedgerStore.Tx latest=null;
++        for(LedgerStore.Tx t:LedgerStore.load(this)){
++            if(t.pending||
