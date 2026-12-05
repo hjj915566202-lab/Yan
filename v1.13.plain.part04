@@ -1,0 +1,34 @@
+;
+-        TextView label=text(wallet+"钱包",14,true);label.setTextColor(accent);TextView value=text(yen.format(balance),22,true);
+-        TextView meta=muted("日常 "+yen.format(daily)+"\n固定 "+yen.format(fixed));meta.setTextSize(12);
+-        addToCard(c,label);addToCard(c,value);c.addView(meta);return c;
++        TextView label=text(wallet+"钱包 · "+balanceLabel,14,true);label.setTextColor(accent);TextView value=text(yen.format(balance),22,true);
++        String metaText;
++        if("个人".equals(wallet)&&"当前余额".equals(balanceLabel))metaText="已确认日常 "+yen.format(daily)+"\n点击切换预计余额";
++        else if("个人".equals(wallet))metaText="日常 "+yen.format(daily)+" · 固定 "+yen.format(fixed)+"\n点击查看当前余额";
++        else metaText="日常 "+yen.format(daily)+"\n固定 "+yen.format(fixed);
++        TextView meta=muted(metaText);meta.setTextSize(12);
++        addToCard(c,label);addToCard(c,value);c.addView(meta);
++        if("个人".equals(wallet)){
++            c.setClickable(true);c.setFocusable(true);
++            c.setOnClickListener(v->{personalBalanceShowsCurrent=!personalBalanceShowsCurrent;showDashboard();});
++        }
++        return c;
++    }
++
++    private void calibratePersonalBankBalance(){
++        String currentMonth=LedgerStore.monthNow();
++        if(!currentMonth.equals(selectedMonth)){
++            new AlertDialog.Builder(this).setTitle("切换到本月校准？")
++                    .setMessage("银行余额是现在的实际数字，校准记录会写入今天。")
++                    .setNegativeButton("取消",null)
++                    .setPositiveButton("切换并继续",(d,w)->{selectedMonth=currentMonth;refreshMonth();calibratePersonalBankBalance();}).show();
++            return;
++        }
++        JSONObject plan=effectivePlan(currentMonth);long book=personalCurrent(currentMonth,plan);
++        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(30,10,30,0);
++        EditText actual=input("例如 325800","",true);box.addView(labeledInput("银行 App 当前余额（日元）",actual));
++        TextView hint=muted("当前账本余额："+yen.format(book));box.addView(hint);
++        new AlertDialog.Builder(this).setTitle("校准个人银行余额").setView(box).setNegativeButton("取消",null).setPositiveButton("比较",(d,w)->{
++            try{
++          
