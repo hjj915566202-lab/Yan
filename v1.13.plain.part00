@@ -1,0 +1,44 @@
+diff -ruN '--exclude=.git' a/app/build.gradle b/app/build.gradle
+--- a/app/build.gradle	2026-11-05 04:13:27.000000000 +0000
++++ b/app/build.gradle	2026-12-05 04:29:05.890627865 +0000
+@@ -10,8 +10,8 @@
+         applicationId 'com.offline.ledger'
+         minSdk 26
+         targetSdk 35
+-        versionCode 15
+-        versionName '1.12.1'
++        versionCode 16
++        versionName '1.13.0'
+     }
+ 
+     buildTypes {
+diff -ruN '--exclude=.git' a/app/src/main/java/com/offline/ledger/LedgerStore.java b/app/src/main/java/com/offline/ledger/LedgerStore.java
+--- a/app/src/main/java/com/offline/ledger/LedgerStore.java	2026-11-01 03:59:22.000000000 +0000
++++ b/app/src/main/java/com/offline/ledger/LedgerStore.java	2026-12-05 04:29:05.888447975 +0000
+@@ -25,7 +25,7 @@
+ 
+     public static final class Tx {
+         public String id, date, merchant, category, wallet, source, raw;
+-        public long amount, notificationTime;
++        public long amount, notificationTime, adjustmentDelta, observedBalance;
+         public boolean pending, mergeExcluded;
+ 
+         JSONObject json() throws Exception {
+@@ -34,6 +34,7 @@
+             o.put("category", category); o.put("wallet", wallet); o.put("source", source);
+             o.put("raw", raw); o.put("amount", amount); o.put("pending", pending);
+             o.put("notificationTime", notificationTime); o.put("mergeExcluded", mergeExcluded);
++            o.put("adjustmentDelta", adjustmentDelta); o.put("observedBalance", observedBalance);
+             return o;
+         }
+         static Tx from(JSONObject o) {
+@@ -43,6 +44,7 @@
+             t.source=o.optString("source","手动"); t.raw=o.optString("raw");
+             t.amount=o.optLong("amount"); t.pending=o.optBoolean("pending");
+             t.notificationTime=o.optLong("notificationTime",0); t.mergeExcluded=o.optBoolean("mergeExcluded",false);
++            t.adjustmentDelta=o.optLong("adjustmentDelta",0); t.observedBalance=o.optLong("observedBalance",0);
+             return t;
+         }
+     }
+diff -ruN '--exclude=.git' a/app/src/main/java/com/offline/ledger/MainActivity.java b/app/src/main/java/com/offline/ledger/MainActivity.java
+--- a/app/src/main/java/com/offline/ledger/Ma
