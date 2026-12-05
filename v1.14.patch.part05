@@ -1,0 +1,16 @@
+         addMoneyFieldToCard(balance,"个人钱包上月结余","personalPreviousBalance",p,fields);addMoneyFieldToCard(balance,"公用钱包上月结余","sharedPreviousBalance",p,fields);addSurface(balance);
+ 
+         LinearLayout income=planSection("本月收入","工资、补贴、奖金和额外收入默认进入个人钱包。");
+-        addMoneyFieldToCard(income,"工资","salary",p,fields);addMoneyFieldToCard(income,"交通费补贴","transportAllowance",p,fields);addMoneyFieldToCard(income,"奖金","bonus",p,fields);addMoneyFieldToCard(income,"额外收入","extraIncome",p,fields);addSurface(income);
++        addMoneyFieldToCard(income,"工资","salary",p,fields);addMoneyFieldToCard(income,"交通费补贴","transportAllowance",p,fields);addMoneyFieldToCard(income,"奖金","bonus",p,fields);addMoneyFieldToCard(income,"额外收入（规划）","extraIncome",p,fields);
++        long recordedIncome=incomeTransactionTotal(selectedMonth);if(recordedIncome>0)addToCard(income,muted("已通过“记一笔 → 收入”记录额外收入  "+yen.format(recordedIncome)+"（已自动计入余额）"));addSurface(income);
+ 
+         LinearLayout transfer=planSection("钱包间转账","从个人钱包转入公用钱包，只改变钱包余额，不计入收入或支出。");
+         addMoneyFieldToCard(transfer,"本月转入公用钱包","sharedTransfer",p,fields);addSurface(transfer);
+@@ -644,8 +681,8 @@
+         Runnable updatePreview=()->{
+             try{
+                 JSONObject draft=new JSONObject();for(Map.Entry<String,EditText> e:fields.entrySet())draft.put(e.getKey(),parseAmount(e.getValue()));
+-                long pi=incomeTotal(draft),personalFixed=personalFixedTotal(selectedMonth,draft),sharedFixed=sharedFixedTotal(selectedMonth);long pv=variableExpense(selectedMonth,"个人"),sv=variableExpense(selectedMonth,"公用");long adjustment=balanceAdjustmentTotal(selectedMonth,"个人");long pe=personalEnd(selectedMonth,draft),se=sharedEnd(selectedMonth,draft);
+-                preview.setText("个人预计余额  "+yen.format(pe)+"\n公用预计余额  "+yen.format(se)+"\n两个钱包合计  "+yen.format(pe+se)+"\n\n本月收入  "+yen.format(pi)+"\n日常支出  "+yen.format(pv+sv)+"\n固定支出  "+yen.format(personalFixed+sharedFixed)+"\n余额校准  "+signedYen(adjustment)+"\n实际存款变化  "+yen.format(pi-personalFixed-sharedFixed-pv-sv+adjustment));
++                long recordedIncome=incomeTransactionTotal(selectedMonth);long pi=incomeTotal(draft)+recordedIncome,personalFixed=personalFixedTotal(selectedMonth,draft),sharedFixed=sharedFixedTotal(selectedMonth);long pv=variableExpense(selectedMonth,"个人"),sv=variableExpense(selectedMonth,"公用");long adjustment=balanceAdjustmentTotal(selectedMonth,"个人");long pe=personalEnd(selectedMonth,draft),se=sharedEnd(selectedMonth,draft);
