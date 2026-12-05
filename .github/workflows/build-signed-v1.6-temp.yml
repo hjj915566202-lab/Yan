@@ -46,7 +46,7 @@ jobs:
         run: git apply v1.12.1.patch
       - name: Apply v1.13.0 current balance and bank reconciliation
         run: |
-          cat v1.13.rel.patch.part00 v1.13.rel.patch.part01 v1.13.rel.patch.part02 | base64 -d | gzip -d > /tmp/v1.13.patch
+          cat v1.13.plain.part00 v1.13.plain.part01 v1.13.plain.part02 v1.13.plain.part03 v1.13.plain.part04 v1.13.plain.part05 v1.13.plain.part06 v1.13.plain.part07 > /tmp/v1.13.patch
           git apply /tmp/v1.13.patch
       - uses: actions/setup-java@v4
         with:
