@@ -1,0 +1,29 @@
+1));
+         Space gap=new Space(this);walletsRow.addView(gap,new LinearLayout.LayoutParams(dp(10),1));
+-        walletsRow.addView(walletMiniCard("公用",sharedBalance,sharedExpense,sharedFixed),new LinearLayout.LayoutParams(0,-2,1));
++        walletsRow.addView(walletMiniCard("公用",sharedBalance,sharedExpense,sharedFixed,"预计余额"),new LinearLayout.LayoutParams(0,-2,1));
+         LinearLayout.LayoutParams walletsLp=new LinearLayout.LayoutParams(-1,-2);walletsLp.setMargins(0,0,0,dp(12));content.addView(walletsRow,walletsLp);
+ 
++        if(personalBalanceShowsCurrent){
++            LinearLayout reconcile=surfaceCard();
++            addToCard(reconcile,text("个人银行余额校准",16,true));
++            addToCard(reconcile,muted("账本当前余额 "+yen.format(personalCurrentBalance)+"。输入银行 App 当前余额后，如有差异会生成一条“差异调整”对账记录。"));
++            LedgerStore.Tx lastAdjustment=latestPersonalBankAdjustment(selectedMonth);
++            if(lastAdjustment!=null){
++                String when=lastAdjustment.notificationTime>0?new SimpleDateFormat("MM-dd HH:mm",Locale.JAPAN).format(new Date(lastAdjustment.notificationTime)):lastAdjustment.date;
++                addToCard(reconcile,muted("最近校准  "+when+" · 银行 "+yen.format(lastAdjustment.observedBalance)+" · 调整 "+signedYen(lastAdjustment.adjustmentDelta)));
++            }
++            Button reconcileButton=button("输入银行当前余额");reconcileButton.setOnClickListener(v->calibratePersonalBankBalance());reconcile.addView(reconcileButton);addSurface(reconcile);
++        }
++
+         LinearLayout quick=surfaceCard();
+         TextView qTitle=text("快捷操作",16,true);addToCard(quick,qTitle);
+         LinearLayout qRow=new LinearLayout(this);qRow.setOrientation(LinearLayout.HORIZONTAL);
+@@ -263,12 +298,55 @@
+         addSurface(details);
+     }
+ 
+-    private LinearLayout walletMiniCard(String wallet,long balance,long daily,long fixed){
++    private LinearLayout walletMiniCard(String wallet,long balance,long daily,long fixed,String balanceLabel){
+         int accent=walletAccent(wallet);LinearLayout c=surfaceCard();c.setElevation(0);c.setPadding(dp(16),dp(16),dp(16),dp(16));
+         c.setBackground(rounded("个人".equals(wallet)?Color.rgb(238,244,255):Color.rgb(255,246,237),20))
