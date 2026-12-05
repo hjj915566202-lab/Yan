@@ -1,0 +1,26 @@
++        Button add=primaryButton("＋ 记一笔");add.setOnClickListener(v->showAddEntryChoice());qRow.addView(add,new LinearLayout.LayoutParams(0,-2,1));
+         Space qGap=new Space(this);qRow.addView(qGap,new LinearLayout.LayoutParams(dp(10),1));
+         Button planBtn=button("调整规划");planBtn.setOnClickListener(v->{currentScreen="规划";showPlan();});qRow.addView(planBtn,new LinearLayout.LayoutParams(0,-2,1));
+         quick.addView(qRow);
+@@ -478,7 +488,7 @@
+         List<LedgerStore.Tx> source=LedgerStore.load(this);
+         List<PendingGroup> pendingGroups=buildPendingGroups(source);
+         int pendingRawCount=0;for(LedgerStore.Tx t:source)if(t.pending)pendingRawCount++;
+-        pageTitle(pendingOnly?"待确认":"流水",pendingOnly?"10 分钟内相同金额的通知会先折叠成一组；确认整组只记 1 笔消费。":monthDisplay(selectedMonth)+" · 支出记录");
++        pageTitle(pendingOnly?"待确认":"流水",pendingOnly?"10 分钟内相同金额的通知会先折叠成一组；确认整组只记 1 笔消费。":monthDisplay(selectedMonth)+" · 收支记录");
+ 
+         LinearLayout tabs=new LinearLayout(this);tabs.setOrientation(LinearLayout.HORIZONTAL);
+         TextView confirmed=chip("已确认流水",!pendingOnly,COLOR_PRIMARY);
+@@ -489,12 +499,12 @@
+         LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,-2);tlp.setMargins(0,0,0,dp(12));content.addView(tabs,tlp);
+ 
+         if(!pendingOnly){
+-            Button add=primaryButton("＋ 新增日常支出");add.setOnClickListener(v->editTx(null));LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,-2);alp.setMargins(0,0,0,dp(12));content.addView(add,alp);
++            Button add=primaryButton("＋ 记一笔");add.setOnClickListener(v->showAddEntryChoice());LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,-2);alp.setMargins(0,0,0,dp(12));content.addView(add,alp);
+             LinearLayout filters=surfaceCard();addToCard(filters,text("筛选",15,true));
+             LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
+             TextView walletChip=chip("钱包 · "+transactionWalletFilter,false,COLOR_PRIMARY);TextView catChip=chip("类别 · "+transactionCategoryFilter,false,COLOR_PRIMARY);
+             walletChip.setOnClickListener(v->showChoiceDialog("选择钱包",new String[]{"全部","个人","公用"},transactionWalletFilter,value->{transactionWalletFilter=value;showTransactions(false);}));
+-            String[] cv=new String[cats.length+2];cv[0]="全部";System.arraycopy(cats,0,cv,1,cats.length);cv[cv.length-1]="差异调整";
++            String[] cv=new String[cats.length+3];cv[0]="全部";System.arraycopy(cats,0,cv,1,cats.length);cv[cats.length+1]="额外收入";cv[cats.length+2]="差异调整";
+             catChip.setOnClickListener(v->showChoiceDialog("选择类别",cv,transactionCategoryFilter,value->{transactionCategoryFilter=value;showTransactions(false);}));
