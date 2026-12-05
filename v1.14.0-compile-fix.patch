@@ -1,0 +1,12 @@
+--- a/app/src/main/java/com/offline/ledger/MainActivity.java
++++ b/app/src/main/java/com/offline/ledger/MainActivity.java
+@@ -681,8 +681,8 @@
+         Runnable updatePreview=()->{
+             try{
+                 JSONObject draft=new JSONObject();for(Map.Entry<String,EditText> e:fields.entrySet())draft.put(e.getKey(),parseAmount(e.getValue()));
+-                long recordedIncome=incomeTransactionTotal(selectedMonth);long pi=incomeTotal(draft)+recordedIncome,personalFixed=personalFixedTotal(selectedMonth,draft),sharedFixed=sharedFixedTotal(selectedMonth);long pv=variableExpense(selectedMonth,"个人"),sv=variableExpense(selectedMonth,"公用");long adjustment=balanceAdjustmentTotal(selectedMonth,"个人");long pe=personalEnd(selectedMonth,draft),se=sharedEnd(selectedMonth,draft);
+-                preview.setText("个人预计余额  "+yen.format(pe)+"\n公用预计余额  "+yen.format(se)+"\n两个钱包合计  "+yen.format(pe+se)+"\n\n本月收入  "+yen.format(pi)+"\n其中已记录额外收入  "+yen.format(recordedIncome)+"\n日常支出  "+yen.format(pv+sv)+"\n固定支出  "+yen.format(personalFixed+sharedFixed)+"\n余额校准  "+signedYen(adjustment)+"\n实际存款变化  "+yen.format(pi-personalFixed-sharedFixed-pv-sv+adjustment));
++                long recordedIncomeForPreview=incomeTransactionTotal(selectedMonth);long pi=incomeTotal(draft)+recordedIncomeForPreview,personalFixed=personalFixedTotal(selectedMonth,draft),sharedFixed=sharedFixedTotal(selectedMonth);long pv=variableExpense(selectedMonth,"个人"),sv=variableExpense(selectedMonth,"公用");long adjustment=balanceAdjustmentTotal(selectedMonth,"个人");long pe=personalEnd(selectedMonth,draft),se=sharedEnd(selectedMonth,draft);
++                preview.setText("个人预计余额  "+yen.format(pe)+"\n公用预计余额  "+yen.format(se)+"\n两个钱包合计  "+yen.format(pe+se)+"\n\n本月收入  "+yen.format(pi)+"\n其中已记录额外收入  "+yen.format(recordedIncomeForPreview)+"\n日常支出  "+yen.format(pv+sv)+"\n固定支出  "+yen.format(personalFixed+sharedFixed)+"\n余额校准  "+signedYen(adjustment)+"\n实际存款变化  "+yen.format(pi-personalFixed-sharedFixed-pv-sv+adjustment));
+             }catch(Exception ignored){preview.setText("请输入整数金额");}
+         };
