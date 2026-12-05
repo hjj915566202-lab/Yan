@@ -1,0 +1,55 @@
+diff -ruN '--exclude=.git' a/README.md b/README.md
+--- a/README.md	2026-12-05 04:50:51.698916881 +0000
++++ b/README.md	2026-12-05 04:51:46.695911473 +0000
+@@ -65,3 +65,5 @@
+ - 分析页默认排除固定支出。
+ - 可勾选“包含固定支出”，启用后按日期范围涉及月份的完整固定金额计入，不再按天折算。
+ - 关闭时，个人与公用钱包的饼图和统计卡仅显示实际日常流水。
++
++- 记一笔可选择支出或收入；收入自动归入“额外收入”、进入个人钱包，并计入当前/预计余额，不计入支出分析。
+diff -ruN '--exclude=.git' a/app/build.gradle b/app/build.gradle
+--- a/app/build.gradle	2026-12-05 04:42:26.000000000 +0000
++++ b/app/build.gradle	2026-12-05 04:51:28.320963277 +0000
+@@ -10,8 +10,8 @@
+         applicationId 'com.offline.ledger'
+         minSdk 26
+         targetSdk 35
+-        versionCode 17
+-        versionName '1.13.1'
++        versionCode 18
++        versionName '1.14.0'
+     }
+ 
+     buildTypes {
+diff -ruN '--exclude=.git' a/app/src/main/java/com/offline/ledger/MainActivity.java b/app/src/main/java/com/offline/ledger/MainActivity.java
+--- a/app/src/main/java/com/offline/ledger/MainActivity.java	2026-12-05 04:42:26.000000000 +0000
++++ b/app/src/main/java/com/offline/ledger/MainActivity.java	2026-12-05 04:51:28.321196307 +0000
+@@ -186,10 +186,19 @@
+     }
+ 
+     private boolean isBalanceAdjustment(LedgerStore.Tx t){ return t!=null && "差异调整".equals(t.category) && "银行余额校准".equals(t.source); }
++    private boolean isIncomeTransaction(LedgerStore.Tx t){ return t!=null && "额外收入".equals(t.category); }
++    private long incomeTransactionTotal(String month){
++        long total=0;
++        for(LedgerStore.Tx t:LedgerStore.load(this)){
++            if(t.pending || t.date==null || !t.date.startsWith(month) || !isIncomeTransaction(t))continue;
++            total+=t.amount;
++        }
++        return total;
++    }
+     private long variableExpense(String month,String wallet){
+         long total=0;
+         for(LedgerStore.Tx t:LedgerStore.load(this)){
+-            if(t.pending || !t.date.startsWith(month) || "固定支出".equals(t.category) || isBalanceAdjustment(t)) continue;
++            if(t.pending || !t.date.startsWith(month) || "固定支出".equals(t.category) || isBalanceAdjustment(t) || isIncomeTransaction(t)) continue;
+             if(wallet==null || wallet.equals(t.wallet)) total+=t.amount;
+         }
+         return total;
+@@ -203,7 +212,7 @@
+         return total;
+     }
+     private long personalCurrent(String month,JSONObject p){
+-        return p.optLong("personalPreviousBalance")+incomeTotal(p)-variableExpense(month,"个人")-p.optLong("sharedTransfer")+balanceAdjustmentTotal(month,"个人");
++        return p.optLong("personalPreviousBalance")+incomeTotal(p)+incomeTransactionTotal(month)-variableExpense(month,"个人")-p.optLong("sharedTransfer")+balanceAdjustmentTotal(month,"个人");
+     }
+     private String signedYen(long value){ return value>0?"+"+yen.format(value):yen.format(value); }
