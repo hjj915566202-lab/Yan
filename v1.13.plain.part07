@@ -1,0 +1,19 @@
+en.format(t.amount),20,true);amount.setTextColor(walletAccent(t.wallet));
++            TextView merchant=text(t.merchant.isEmpty()?t.category:t.merchant,16,true);TextView amount=text(isBalanceAdjustment(t)?signedYen(t.adjustmentDelta):yen.format(t.amount),20,true);amount.setTextColor(isBalanceAdjustment(t)?(t.adjustmentDelta>=0?COLOR_PRIMARY:COLOR_DANGER):walletAccent(t.wallet));
+             top.addView(merchant,new LinearLayout.LayoutParams(0,-2,1));top.addView(amount);addToCard(card,top);
+             TextView meta=muted(t.date+"   ·   "+t.category+"   ·   "+t.wallet+"钱包   ·   "+t.source);addToCard(card,meta);
+             LinearLayout actions=new LinearLayout(this);actions.setGravity(Gravity.RIGHT);
+-            Button edit=button("编辑");edit.setOnClickListener(v->editTx(t));actions.addView(edit);
++            Button edit=button(isBalanceAdjustment(t)?"详情":"编辑");edit.setOnClickListener(v->{if(isBalanceAdjustment(t))showAdjustmentDetails(t);else editTx(t);});actions.addView(edit);
+             Space ag=new Space(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+             Button del=dangerButton("删除");del.setOnClickListener(v->{List<LedgerStore.Tx> a=LedgerStore.load(this);a.removeIf(x->x.id.equals(t.id));LedgerStore.save(this,a);showTransactions(false);});actions.addView(del);card.addView(actions);addSurface(card);
+         }
+@@ -706,7 +784,7 @@
+ 
+         String startText=start.toString(),endText=end.toString();
+         for(LedgerStore.Tx tx:LedgerStore.load(this)){
+-            if(tx.pending || "固定支出".equals(tx.category) || tx.date==null)continue;
++            if(tx.pending || "固定支出".equals(tx.category) || isBalanceAdjustment(tx) || tx.date==null)continue;
+             if(!"总计".equals(wallet)&&!wallet.equals(tx.wallet))continue;
+             if(tx.date.compareTo(startText)<0 || tx.date.compareTo(endText)>0)continue;
+             Integer index=dayIndex.get(tx.date);if(index==null)continue;
