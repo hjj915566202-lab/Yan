@@ -1,0 +1,32 @@
+     private LedgerStore.Tx latestPersonalBankAdjustment(String month){
+@@ -226,7 +235,7 @@
+     private long personalFixedTotal(String month,JSONObject p){ return personalRecurringFixedTotal(month)+p.optLong("creditCardPayment"); }
+     private long sharedFixedTotal(String month){ return fixedTotal(month,"公用"); }
+     private long personalEnd(String month,JSONObject p){
+-        return p.optLong("personalPreviousBalance")+incomeTotal(p)-personalFixedTotal(month,p)-variableExpense(month,"个人")-p.optLong("sharedTransfer")+balanceAdjustmentTotal(month,"个人");
++        return p.optLong("personalPreviousBalance")+incomeTotal(p)+incomeTransactionTotal(month)-personalFixedTotal(month,p)-variableExpense(month,"个人")-p.optLong("sharedTransfer")+balanceAdjustmentTotal(month,"个人");
+     }
+     private long sharedEnd(String month,JSONObject p){
+         return p.optLong("sharedPreviousBalance")+p.optLong("sharedTransfer")-sharedFixedTotal(month)-variableExpense(month,"公用");
+@@ -238,13 +247,14 @@
+         long[] personalBy=new long[cats.length],sharedBy=new long[cats.length];
+         for(LedgerStore.Tx t:all){
+             if(t.pending){pending++;continue;}
+-            if(!t.date.startsWith(selectedMonth)||"固定支出".equals(t.category)||isBalanceAdjustment(t))continue;
++            if(!t.date.startsWith(selectedMonth)||"固定支出".equals(t.category)||isBalanceAdjustment(t)||isIncomeTransaction(t))continue;
+             boolean shared="公用".equals(t.wallet);
+             if(shared)sharedExpense+=t.amount;else personalExpense+=t.amount;
+             for(int i=0;i<cats.length;i++)if(cats[i].equals(t.category)){if(shared)sharedBy[i]+=t.amount;else personalBy[i]+=t.amount;}
+         }
+         JSONObject plan=effectivePlan(selectedMonth);
+-        long income=incomeTotal(plan),personalFixed=personalFixedTotal(selectedMonth,plan),sharedFixed=sharedFixedTotal(selectedMonth);
++        long recordedExtraIncome=incomeTransactionTotal(selectedMonth);
++        long income=incomeTotal(plan)+recordedExtraIncome,personalFixed=personalFixedTotal(selectedMonth,plan),sharedFixed=sharedFixedTotal(selectedMonth);
+         long personalBalance=personalEnd(selectedMonth,plan),sharedBalance=sharedEnd(selectedMonth,plan);
+         long personalCurrentBalance=personalCurrent(selectedMonth,plan);
+         long totalExpense=personalExpense+sharedExpense+personalFixed+sharedFixed;
+@@ -278,7 +288,7 @@
+         LinearLayout quick=surfaceCard();
+         TextView qTitle=text("快捷操作",16,true);addToCard(quick,qTitle);
+         LinearLayout qRow=new LinearLayout(this);qRow.setOrientation(LinearLayout.HORIZONTAL);
+-        Button add=primaryButton("＋ 记一笔");add.setOnClickListener(v->editTx(null));qRow.addView(add,new LinearLayout.LayoutParams(0,-2,1));
