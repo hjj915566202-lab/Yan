@@ -1,0 +1,24 @@
+      String rawValue=actual.getText().toString().trim().replace(",","");if(rawValue.isEmpty())return;
++                long observed=Long.parseLong(rawValue);if(observed<0)return;long delta=observed-book;
++                if(delta==0){Toast.makeText(this,"银行余额与账本一致，无需调整",Toast.LENGTH_SHORT).show();return;}
++                String message="账本当前余额  "+yen.format(book)+"\n银行实际余额  "+yen.format(observed)+"\n差异调整  "+signedYen(delta)+"\n\n确认后会生成一条对账记录，不计入消费分析或预计余额。";
++                new AlertDialog.Builder(this).setTitle("生成差异调整？").setMessage(message).setNegativeButton("取消",null).setPositiveButton("生成",(d2,w2)->{
++                    LedgerStore.Tx t=new LedgerStore.Tx();t.id="balance-adjust:"+System.currentTimeMillis();t.date=LedgerStore.today();t.amount=Math.abs(delta);t.adjustmentDelta=delta;t.observedBalance=observed;
++                    t.merchant="差异调整";t.category="差异调整";t.wallet="个人";t.source="银行余额校准";t.pending=false;t.notificationTime=System.currentTimeMillis();t.mergeExcluded=true;
++                    t.raw="账本当前余额："+yen.format(book)+"\n银行实际余额："+yen.format(observed)+"\n差异调整："+signedYen(delta);
++                    LedgerStore.addIfNew(this,t);Toast.makeText(this,"已生成差异调整 "+signedYen(delta),Toast.LENGTH_SHORT).show();showDashboard();
++                }).show();
++            }catch(Exception ignored){}
++        }).show();
++    }
++
++    private void showAdjustmentDetails(LedgerStore.Tx t){
++        String detail=(t.raw==null||t.raw.isEmpty()?"差异调整 "+signedYen(t.adjustmentDelta):t.raw)+"\n日期："+t.date;
++        new AlertDialog.Builder(this).setTitle("银行余额校准记录").setMessage(detail).setPositiveButton("关闭",null).show();
+     }
+ 
+     private void addKeyValue(LinearLayout parent,String key,String value,int valueColor){
+@@ -416,7 +494,7 @@
+             LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
+             TextView walletChip=chip("钱包 · "+transactionWalletFilter,false,COLOR_PRIMARY);TextView catChip=chip("类别 · "+transactionCategoryFilter,false,COLOR_PRIMARY);
+             walletChip.setOnClickListener(v->showChoiceDialog("选择钱包",new String[]{"全部","个人","公用"},transactionWalletFilter,value->{transactionWalletFilter=value;showTran
