@@ -1,0 +1,31 @@
+t.date==null||!t.date.startsWith(month)||!"个人".equals(t.wallet)||!isBalanceAdjustment(t))continue;
++            if(latest==null||t.notificationTime>latest.notificationTime)latest=t;
++        }
++        return latest;
++    }
+     private long incomeTotal(JSONObject p){ long x=0;for(String k:INCOME_KEYS)x+=p.optLong(k);return x; }
+     private long fixedTotal(String month,String wallet){
+         long total=0;
+@@ -216,7 +238,7 @@
+         long[] personalBy=new long[cats.length],sharedBy=new long[cats.length];
+         for(LedgerStore.Tx t:all){
+             if(t.pending){pending++;continue;}
+-            if(!t.date.startsWith(selectedMonth)||"固定支出".equals(t.category))continue;
++            if(!t.date.startsWith(selectedMonth)||"固定支出".equals(t.category)||isBalanceAdjustment(t))continue;
+             boolean shared="公用".equals(t.wallet);
+             if(shared)sharedExpense+=t.amount;else personalExpense+=t.amount;
+             for(int i=0;i<cats.length;i++)if(cats[i].equals(t.category)){if(shared)sharedBy[i]+=t.amount;else personalBy[i]+=t.amount;}
+@@ -224,6 +246,7 @@
+         JSONObject plan=effectivePlan(selectedMonth);
+         long income=incomeTotal(plan),personalFixed=personalFixedTotal(selectedMonth,plan),sharedFixed=sharedFixedTotal(selectedMonth);
+         long personalBalance=personalEnd(selectedMonth,plan),sharedBalance=sharedEnd(selectedMonth,plan);
++        long personalCurrentBalance=personalCurrent(selectedMonth,plan);
+         long totalExpense=personalExpense+sharedExpense+personalFixed+sharedFixed;
+ 
+         pageTitle("概览",monthDisplay(selectedMonth)+"的资金状态与支出结构");
+@@ -235,11 +258,23 @@
+         addToCard(hero,heroLabel);addToCard(hero,heroValue);hero.addView(heroMeta);addSurface(hero);
+ 
+         LinearLayout walletsRow=new LinearLayout(this);walletsRow.setOrientation(LinearLayout.HORIZONTAL);
+-        walletsRow.addView(walletMiniCard("个人",personalBalance,personalExpense,personalFixed),new LinearLayout.LayoutParams(0,-2,1));
++        walletsRow.addView(walletMiniCard("个人",personalBalanceShowsCurrent?personalCurrentBalance:personalBalance,personalExpense,personalFixed,personalBalanceShowsCurrent?"当前余额":"预计余额"),new LinearLayout.LayoutParams(0,-2,
