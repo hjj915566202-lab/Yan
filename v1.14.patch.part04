@@ -1,0 +1,35 @@
+             Space ag=new Space(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+             Button del=dangerButton("删除");del.setOnClickListener(v->{List<LedgerStore.Tx> a=LedgerStore.load(this);a.removeIf(x->x.id.equals(t.id));LedgerStore.save(this,a);showTransactions(false);});actions.addView(del);card.addView(actions);addSurface(card);
+         }
+@@ -565,6 +577,30 @@
+ 
+     private String defaultDateForSelectedMonth(){ return selectedMonth.equals(LedgerStore.monthNow())?LedgerStore.today():selectedMonth+"-01"; }
+ 
++    private void showAddEntryChoice(){
++        new AlertDialog.Builder(this).setTitle("记一笔").setItems(new String[]{"支出","收入"},(d,which)->{
++            if(which==0)editTx(null);else editIncome(null);
++        }).setNegativeButton("取消",null).show();
++    }
++
++    private void editIncome(LedgerStore.Tx old){
++        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(30,10,30,0);
++        EditText amount=input("例如 5000",old==null?"":String.valueOf(old.amount),true);
++        EditText merchant=input("来源/备注",old==null?"":old.merchant,false);
++        EditText date=input("YYYY-MM-DD",old==null?defaultDateForSelectedMonth():old.date,false);
++        box.addView(labeledInput("收入金额（日元）",amount));box.addView(labeledInput("来源或备注",merchant));box.addView(labeledInput("日期",date));
++        TextView note=muted("收入会自动归入“额外收入”，进入个人钱包，并立即增加当前余额和预计余额。不会计入支出统计。");note.setPadding(0,0,0,dp(8));box.addView(note);
++        new AlertDialog.Builder(this).setTitle(old==null?"新增收入":"编辑收入").setView(box).setNegativeButton("取消",null).setPositiveButton("保存",(d,w)->{
++            try{
++                long a=Long.parseLong(amount.getText().toString().trim());if(a<=0)return;
++                List<LedgerStore.Tx> list=LedgerStore.load(this);LedgerStore.Tx t=old==null?new LedgerStore.Tx():old;
++                if(old==null){t.id="income:"+System.currentTimeMillis();t.source="手动收入";t.raw="";}
++                t.amount=a;t.merchant=merchant.getText().toString().trim();t.date=date.getText().toString().trim();t.category="额外收入";t.wallet="个人";t.pending=false;t.source="手动收入";
++                if(old!=null)list.removeIf(x->x.id.equals(old.id));list.add(t);LedgerStore.save(this,list);showDashboard();
++            }catch(Exception ignored){}
++        }).show();
++    }
++
+     private void editTx(LedgerStore.Tx old){
+         final boolean returnToPending=old!=null&&old.pending&&"待确认".equals(currentScreen);
+         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(30,10,30,0);
+@@ -619,7 +655,8 @@
